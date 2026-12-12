@@ -274,16 +274,25 @@ function sendReceiptWA() {
   window.open(`https://wa.me/?text=${encodeURIComponent(`Receipt - ${cart.map(i=>`${i.name} x${i.qty}`).join(', ')} Total E${total}`)}`);
 }
 async function loadDashboard() {
-  const { data: txs } = await supabaseClient.from('transactions').select('*').eq('business_id', currentBiz.id).order('created_at', { ascending: false }).limit(10);
-  const today = new Date().toISOString().slice(0,10);
-  const todayTxs = (txs || []).filter(t => t.date === today);
-  document.getElementById('dashCash').innerText = 'E' + todayTxs.reduce((s,t)=> s + Number(t.total), 0).toFixed(2);
-  document.getElementById('dashCount').innerText = todayTxs.length;
-  document.getElementById('recentSales').innerHTML = (txs || []).map(t => `<p>${t.date} - ${t.description} - E${t.total} - ${t.payment_method}</p>`).join('');
-  const { data: prods } = await supabaseClient.from('products').select('*').eq('business_id', currentBiz.id);
-  const low = (prods || []).filter(p => p.stock_qty <= p.low_stock_at);
-  document.getElementById('dashLow').innerText = low.length + ' Products';
-  document.getElementById('lowStockList').innerHTML = low.map(p => `<p>⚠️ ${p.name} - Only ${p.stock_qty} left</p>`).join('') || 'All good - no low stock';
+  try {
+    document.getElementById('dashCash').innerText = 'E0.00';
+    document.getElementById('dashCount').innerText = '0';
+    document.getElementById('recentSales').innerHTML = '<p>No sales yet</p>';
+    document.getElementById('lowStockList').innerHTML = '<p>Loading...</p>';
+    const { data: txs } = await supabaseClient.from('transactions').select('*').eq('business_id', currentBiz.id).order('created_at', { ascending: false }).limit(10);
+    const list = txs || [];
+    const today = new Date().toISOString().slice(0,10);
+    const todayTxs = list.filter(t => (t.date || '').slice(0,10) === today);
+    document.getElementById('dashCash').innerText = 'E' + todayTxs.reduce((s,t)=> s + Number(t.total || 0), 0).toFixed(2);
+    document.getElementById('dashCount').innerText = todayTxs.length;
+    document.getElementById('recentSales').innerHTML = list.map(t => `<p>${t.date} - ${t.description} - E${t.total} - ${t.payment_method}</p>`).join('') || '<p>No sales yet</p>';
+    const { data: prods } = await supabaseClient.from('products').select('*').eq('business_id', currentBiz.id);
+    const low = (prods || []).filter(p => p.stock_qty <= (p.low_stock_at || 5));
+    document.getElementById('dashLow').innerText = low.length + ' Products';
+    document.getElementById('lowStockList').innerHTML = low.map(p => `<p>⚠️ ${p.name} - Only ${p.stock_qty} left</p>`).join('') || 'All good - no low stock';
+  } catch(e) {
+    document.getElementById('recentSales').innerHTML = '<p>Dashboard loading...</p>';
+  }
 }
 async function loadCustomers() {
   const { data } = await supabaseClient.from('customers').select('*').eq('business_id', currentBiz.id);
