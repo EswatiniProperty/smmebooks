@@ -33,6 +33,7 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
 .hidden { display: none; }
 .badge { background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 20px; font-size: 12px; }
 #reader, #aiVideo { width: 100%; border-radius: 10px; }
+.summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 10px; margin-bottom: 12px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -56,13 +57,13 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
     <button class="primary" style="background:#0f172a" onclick="login()">Login</button>
   </div>
   <div id="tab-dashboard" class="hidden">
-    <h2>Dashboard</h2>
+    <h2>Dashboard - Summary</h2>
     <div class="grid">
       <div class="stat green"><h3>Cash In Today</h3><h2 id="dashCash">E0.00</h2></div>
       <div class="stat dark"><h3>Transactions Today</h3><h2 id="dashCount">0</h2></div>
       <div class="stat orange"><h3>Low Stock</h3><h2 id="dashLow">0 Products</h2></div>
     </div>
-    <div class="card"><h3>Recent Sales</h3><div id="recentSales"></div></div>
+    <div class="card"><h3>Recent Activity - Last 7 Days</h3><div id="recentSales"></div></div>
     <div class="card"><h3>⚠️ Low Stock Alerts</h3><div id="lowStockList"></div></div>
   </div>
   <div id="tab-pos" class="hidden">
@@ -123,13 +124,19 @@ const SUPABASE_URL = "https://rmccswrrfeqkuipcpiwz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BwGErnQqCskPW7KldwA--Q_Vk4nP6ic";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null, currentBiz = null, products = [], cart = [], scanner = null, aiStream = null;
+
+// FIX 1: Safe showTab - never crashes, never leaves blank screen
 function showTab(tab) {
   ['dashboard','pos','products','customers','reports'].forEach(t => {
-    document.getElementById('tab-'+t).classList.add('hidden');
-    document.getElementById('btn-'+t).classList.remove('active');
+    const tabEl = document.getElementById('tab-'+t);
+    if (tabEl) tabEl.classList.add('hidden');
+    const btnEl = document.getElementById('btn-'+t);
+    if (btnEl) btnEl.classList.remove('active');
   });
-  document.getElementById('tab-'+tab).classList.remove('hidden');
-  document.getElementById('btn-'+tab).classList.add('active');
+  const activeTab = document.getElementById('tab-'+tab);
+  if (activeTab) activeTab.classList.remove('hidden');
+  const activeBtn = document.getElementById('btn-'+tab);
+  if (activeBtn) activeBtn.classList.add('active');
   if(tab==='dashboard') loadDashboard();
   if(tab==='products') loadProducts();
   if(tab==='customers') loadCustomers();
@@ -160,10 +167,11 @@ async function login() {
   const { data: biz } = await supabaseClient.from('businesses').select('*').eq('owner_id', data.user.id).single();
   currentUser = data.user; currentBiz = biz; afterLogin();
 }
+// FIX 2: Landing page = Dashboard summary, not POS, not blank
 function afterLogin() {
   document.getElementById('authBox').classList.add('hidden');
   document.getElementById('bizName').innerText = ' - ' + currentBiz.name;
-  showTab('pos');
+  showTab('dashboard');
 }
 async function loadProducts() {
   const { data } = await supabaseClient.from('products').select('*').eq('business_id', currentBiz.id);
@@ -273,25 +281,32 @@ function sendReceiptWA() {
   const total = cart.reduce((s,i)=> s + i.sell_price * i.qty, 0);
   window.open(`https://wa.me/?text=${encodeURIComponent(`Receipt - ${cart.map(i=>`${i.name} x${i.qty}`).join(', ')} Total E${total}`)}`);
 }
+// FIX 3: Dashboard - Last 7 Days Summary + fix date bug
 async function loadDashboard() {
   try {
-    document.getElementById('dashCash').innerText = 'E0.00';
-    document.getElementById('dashCount').innerText = '0';
-    document.getElementById('recentSales').innerHTML = '<p>No sales yet</p>';
+    document.getElementById('dashCash').innerText = 'Loading...';
+    document.getElementById('dashCount').innerText = '...';
+    document.getElementById('recentSales').innerHTML = '<p>Loading...</p>';
     document.getElementById('lowStockList').innerHTML = '<p>Loading...</p>';
-    const { data: txs } = await supabaseClient.from('transactions').select('*').eq('business_id', currentBiz.id).order('created_at', { ascending: false }).limit(10);
+    const { data: txs } = await supabaseClient.from('transactions').select('*').eq('business_id', currentBiz.id).order('created_at', { ascending: false }).limit(50);
     const list = txs || [];
     const today = new Date().toISOString().slice(0,10);
-    const todayTxs = list.filter(t => (t.date || '').slice(0,10) === today);
-    document.getElementById('dashCash').innerText = 'E' + todayTxs.reduce((s,t)=> s + Number(t.total || 0), 0).toFixed(2);
+    const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const getDateStr = (t) => (t.date || t.created_at || '').slice(0,10);
+    const last7 = list.filter(t => new Date(getDateStr(t)) >= new Date(sevenDaysAgo.toISOString().slice(0,10)));
+    const todayTxs = list.filter(t => getDateStr(t) === today);
+    const cashToday = todayTxs.reduce((s,t)=> s + Number(t.total || 0), 0);
+    const cash7 = last7.reduce((s,t)=> s + Number(t.total || 0), 0);
+    document.getElementById('dashCash').innerText = 'E' + cashToday.toFixed(2);
     document.getElementById('dashCount').innerText = todayTxs.length;
-    document.getElementById('recentSales').innerHTML = list.map(t => `<p>${t.date} - ${t.description} - E${t.total} - ${t.payment_method}</p>`).join('') || '<p>No sales yet</p>';
+    const summaryHtml = `<div class="summary-box"><b>Last 7 Days Summary</b><br>Sales: E${cash7.toFixed(2)} • Transactions: ${last7.length}<br>Today: E${cashToday.toFixed(2)} • ${todayTxs.length} sales</div>`;
+    document.getElementById('recentSales').innerHTML = summaryHtml + (list.slice(0,10).map(t => `<p>${getDateStr(t)} - ${t.description} - E${t.total} - ${t.payment_method}</p>`).join('') || '<p>No sales yet</p>');
     const { data: prods } = await supabaseClient.from('products').select('*').eq('business_id', currentBiz.id);
     const low = (prods || []).filter(p => p.stock_qty <= (p.low_stock_at || 5));
     document.getElementById('dashLow').innerText = low.length + ' Products';
     document.getElementById('lowStockList').innerHTML = low.map(p => `<p>⚠️ ${p.name} - Only ${p.stock_qty} left</p>`).join('') || 'All good - no low stock';
   } catch(e) {
-    document.getElementById('recentSales').innerHTML = '<p>Dashboard loading...</p>';
+    document.getElementById('recentSales').innerHTML = '<p>Could not load dashboard. Tap Dashboard again.</p>';
   }
 }
 async function loadCustomers() {
@@ -311,6 +326,14 @@ async function loadReports() {
   document.getElementById('bsBox').innerHTML = `<p>Cash: E${cash.toFixed(2)}</p><p>MoMo: E${momo.toFixed(2)}</p><p>Inventory: E${inv.toFixed(2)}</p><p><b>Assets: E${(cash+momo+inv).toFixed(2)}</b></p>`;
   document.getElementById('tbBox').innerHTML = `<p>Debits: E${totalD.toFixed(2)}</p><p>Credits: E${totalC.toFixed(2)}</p><p style="color:${totalD===totalC?'green':'red'}">${totalD===totalC?'✅ BALANCED':'❌ NOT BALANCED'}</p>`;
 }
+// Auto-login: if already logged in, go straight to Dashboard summary
+(async () => {
+  const { data } = await supabaseClient.auth.getSession();
+  if (data.session) {
+    const { data: biz } = await supabaseClient.from('businesses').select('*').eq('owner_id', data.session.user.id).single();
+    if (biz) { currentUser = data.session.user; currentBiz = biz; afterLogin(); }
+  }
+})();
 </script>
 </body>
 </html>
