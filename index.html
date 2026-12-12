@@ -46,6 +46,7 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
   <button onclick="showTab('products')" id="btn-products">Products</button>
   <button onclick="showTab('customers')" id="btn-customers">Customers</button>
   <button onclick="showTab('reports')" id="btn-reports">Reports</button>
+  <button onclick="logout()" style="background:#dc2626;">Logout</button>
 </nav>
 <div class="container">
   <div id="authBox" class="card" style="max-width:400px; margin:40px auto;">
@@ -141,46 +142,42 @@ function showTab(tab) {
   if(tab==='reports') loadReports();
   if(tab==='pos') loadProducts();
 }
+async function ensureBusiness(userId, bizName) {
+  let { data: biz } = await supabaseClient.from('businesses').select('*').eq('owner_id', userId).maybeSingle();
+  if (biz) return biz;
+  const { data: newBiz, error } = await supabaseClient.from('businesses').insert([{ name: bizName || 'Test Shop', owner_id: userId }]).select().single();
+  if (error) { alert('CREATE BIZ ERROR: ' + error.message); return null; }
+  const accounts = [
+    {code:'1000',name:'Cash',type:'Asset'},{code:'1010',name:'MTN MoMo',type:'Asset'},{code:'1020',name:'Bank',type:'Asset'},
+    {code:'1100',name:'Inventory / Stock',type:'Asset'},{code:'1200',name:'Debtors - Customers Owe Me',type:'Asset'},
+    {code:'2000',name:'Creditors - I Owe Suppliers',type:'Liability'},{code:'2100',name:'VAT Payable - ERS',type:'Liability'},
+    {code:'3000',name:'Sales',type:'Income'},{code:'4000',name:'Cost of Sales',type:'Expense'}
+  ].map(a=>({...a,business_id:newBiz.id}));
+  await supabaseClient.from('accounts').insert(accounts);
+  return newBiz;
+}
 async function signup() {
   const email = document.getElementById('emailInput').value;
   const pass = document.getElementById('passInput').value;
   const bizName = document.getElementById('bizInput').value || 'My Shop';
   const { data, error } = await supabaseClient.auth.signUp({ email, password: pass });
   if(error) return alert(error.message);
-  const { data: biz } = await supabaseClient.from('businesses').insert([{ name: bizName, owner_id: data.user.id }]).select().single();
-  const accounts = [
-    {code:'1000',name:'Cash',type:'Asset'},{code:'1010',name:'MTN MoMo',type:'Asset'},{code:'1020',name:'Bank',type:'Asset'},
-    {code:'1100',name:'Inventory / Stock',type:'Asset'},{code:'1200',name:'Debtors - Customers Owe Me',type:'Asset'},
-    {code:'2000',name:'Creditors - I Owe Suppliers',type:'Liability'},{code:'2100',name:'VAT Payable - ERS',type:'Liability'},
-    {code:'3000',name:'Sales',type:'Income'},{code:'4000',name:'Cost of Sales',type:'Expense'}
-  ].map(a=>({...a,business_id:biz.id}));
-  await supabaseClient.from('accounts').insert(accounts);
+  const biz = await ensureBusiness(data.user.id, bizName);
   currentUser = data.user; currentBiz = biz; afterLogin();
 }
-// FIXED LOGIN - auto-creates business if not found, never leaves Biz = NULL
 async function login() {
   const email = document.getElementById('emailInput').value;
   const pass = document.getElementById('passInput').value;
   const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
   if(error) return alert(error.message);
-  alert('Logged in as: ' + data.user.id);
-  let { data: biz } = await supabaseClient.from('businesses').select('*').eq('owner_id', data.user.id).maybeSingle();
-  alert('Found biz: ' + JSON.stringify(biz));
-  if (!biz) {
-    alert('No biz found - creating one for you now...');
-    const bizName = document.getElementById('bizInput').value || 'Test Shop';
-    const { data: newBiz, error: bizErr } = await supabaseClient.from('businesses').insert([{ name: bizName, owner_id: data.user.id }]).select().single();
-    if (bizErr) { alert('CREATE BIZ ERROR: ' + bizErr.message); return; }
-    biz = newBiz;
-    const accounts = [
-      {code:'1000',name:'Cash',type:'Asset'},{code:'1010',name:'MTN MoMo',type:'Asset'},{code:'1020',name:'Bank',type:'Asset'},
-      {code:'1100',name:'Inventory / Stock',type:'Asset'},{code:'1200',name:'Debtors - Customers Owe Me',type:'Asset'},
-      {code:'2000',name:'Creditors - I Owe Suppliers',type:'Liability'},{code:'2100',name:'VAT Payable - ERS',type:'Liability'},
-      {code:'3000',name:'Sales',type:'Income'},{code:'4000',name:'Cost of Sales',type:'Expense'}
-    ].map(a=>({...a,business_id:biz.id}));
-    await supabaseClient.from('accounts').insert(accounts);
-  }
+  const biz = await ensureBusiness(data.user.id, document.getElementById('bizInput').value || 'Test Shop');
+  if (!biz) return;
   currentUser = data.user; currentBiz = biz; afterLogin();
+}
+async function logout() {
+  await supabaseClient.auth.signOut();
+  currentUser = null; currentBiz = null;
+  location.href = '/?v=103';
 }
 function afterLogin() {
   document.getElementById('authBox').classList.add('hidden');
@@ -195,14 +192,13 @@ async function loadProducts() {
   document.getElementById('productList').innerHTML = products.map(p => `<p>${p.name} - E${p.sell_price} - Stock ${p.stock_qty} - Barcode ${p.barcode || ''}</p>`).join('');
 }
 async function addProduct() {
-  alert('Step 1: Button works. Biz = ' + (currentBiz ? currentBiz.name : 'NULL - NO BIZ'));
-  if (!currentBiz) { alert('ERROR: You are logged in but business not loaded. Logout and login again.'); return; }
+  if (!currentBiz) { alert('ERROR: Not logged in with business. Please logout and login again.'); return; }
   const name = document.getElementById('pName').value;
   const barcode = document.getElementById('pBarcode').value;
   const buy = parseFloat(document.getElementById('pBuy').value);
   const sell = parseFloat(document.getElementById('pSell').value);
   const stock = parseInt(document.getElementById('pStock').value);
-  alert('Step 2: Trying to save ' + name + ' Sell=' + sell);
+  if (!name || !sell) return alert('Enter name and sell price');
   const { data, error } = await supabaseClient.from('products').insert([{
     business_id: currentBiz.id,
     name: name,
@@ -212,7 +208,8 @@ async function addProduct() {
     stock_qty: stock
   }]).select();
   if (error) { alert('SUPABASE ERROR: ' + error.message); return; }
-  alert('Saved! ' + JSON.stringify(data));
+  alert('Saved!');
+  document.getElementById('pName').value = ''; document.getElementById('pBarcode').value = ''; document.getElementById('pBuy').value = ''; document.getElementById('pSell').value = ''; document.getElementById('pStock').value = '';
   loadProducts();
 }
 function toggleBarcode() {
@@ -307,6 +304,7 @@ function sendReceiptWA() {
   window.open(`https://wa.me/?text=${encodeURIComponent(`Receipt - ${cart.map(i=>`${i.name} x${i.qty}`).join(', ')} Total E${total}`)}`);
 }
 async function loadDashboard() {
+  if (!currentBiz) return;
   try {
     document.getElementById('dashCash').innerText = 'Loading...';
     document.getElementById('dashCount').innerText = '...';
@@ -355,7 +353,7 @@ async function loadReports() {
 (async () => {
   const { data } = await supabaseClient.auth.getSession();
   if (data.session) {
-    const { data: biz } = await supabaseClient.from('businesses').select('*').eq('owner_id', data.session.user.id).maybeSingle();
+    const biz = await ensureBusiness(data.session.user.id, 'Test Shop');
     if (biz) { currentUser = data.session.user; currentBiz = biz; afterLogin(); }
   }
 })();
