@@ -13,27 +13,34 @@
 <style>
 * { box-sizing: border-box; font-family: Arial, sans-serif; }
 body { margin: 0; background: #f1f5f9; }
-nav { background: #0f172a; color: white; padding: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-nav b { font-size: 20px; }
-nav button { background: #1e293b; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+/* FIXED NAV - scrolls, never hides Dashboard */
+nav { background: #0f172a; color: white; padding: 12px; display: flex; gap: 8px; align-items: center; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav b { font-size: 18px; flex-shrink: 0; }
+nav button { background: #1e293b; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 14px; }
 nav button.active { background: #16a34a; }
-.container { padding: 20px; max-width: 1100px; margin: auto; }
+.container { padding: 16px; max-width: 1100px; margin: auto; }
 .card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
-.stat { padding: 20px; border-radius: 12px; color: white; }
-.stat h3 { margin: 0; font-size: 14px; } .stat h2 { margin: 5px 0 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.stat { padding: 18px; border-radius: 12px; color: white; }
+.stat h3 { margin: 0; font-size: 13px; } .stat h2 { margin: 5px 0 0; font-size: 22px; }
 .green { background: #16a34a; } .dark { background: #0f172a; } .orange { background: #f59e0b; }
 input, select { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
 button.primary { background: #16a34a; color: white; border: none; padding: 14px; border-radius: 8px; width: 100%; font-size: 16px; cursor: pointer; margin-top: 8px; }
 button.secondary { background: #0f172a; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
 .product-btn { padding: 15px; border: 1px solid #ddd; border-radius: 10px; text-align: left; background: white; cursor: pointer; }
-.flex { display: flex; gap: 20px; flex-wrap: wrap; }
-.flex2 { flex: 2; min-width: 300px; } .flex1 { flex: 1; min-width: 280px; }
+.flex { display: flex; gap: 16px; flex-wrap: wrap; }
+.flex2 { flex: 2; min-width: 280px; } .flex1 { flex: 1; min-width: 260px; }
 .cart { background: #0f172a; color: white; padding: 20px; border-radius: 12px; }
 .hidden { display: none; }
 .badge { background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 20px; font-size: 12px; }
 #reader, #aiVideo { width: 100%; border-radius: 10px; }
 .summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 10px; margin-bottom: 12px; }
+.hero { background: #0f172a; color: white; padding: 28px 20px; border-radius: 16px; text-align: center; margin-bottom: 15px; }
+.hero h1 { font-size: 28px; margin: 0 0 8px; }
+.hero p { color: #cbd5e1; margin: 0 0 16px; }
+.feature { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-bottom: 10px; }
+.feature span { font-size: 22px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -49,13 +56,31 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
   <button onclick="logout()" style="background:#dc2626;">Logout</button>
 </nav>
 <div class="container">
-  <div id="authBox" class="card" style="max-width:400px; margin:40px auto;">
+  <!-- LANDING PAGE FOR NEW SHOPS -->
+  <div id="landingBox">
+    <div class="hero">
+      <h1>SMMEBooks 🇸🇿<br>Scan. Sell. Books Done.</h1>
+      <p>POS + Accounting for Eswatini SMMEs. No Excel. No stress. ERS-ready.</p>
+      <button class="primary" style="background:#16a34a;" onclick="showAuth()">Get Started - Create My Shop →</button>
+      <button class="primary" style="background:white; color:#0f172a;" onclick="showAuth()">I Already Have an Account - Login</button>
+    </div>
+    <div class="card">
+      <div class="feature"><span>📷</span><div><b>AI Camera + Barcode</b><br>Scan or snap a product, sell in seconds. No barcode needed.</div></div>
+      <div class="feature"><span>💰</span><div><b>Cash, MoMo, Card, Credit</b><br>Take any payment. Credit customers tracked automatically.</div></div>
+      <div class="feature"><span>📊</span><div><b>Books Done Automatically</b><br>Every sale creates VAT, Profit & Loss, Balance Sheet. Balanced.</div></div>
+      <div class="feature"><span>💬</span><div><b>WhatsApp Receipts & Reminders</b><br>Send receipts and "you owe me" reminders in 1 tap.</div></div>
+    </div>
+    <p style="text-align:center; color:#64748b; font-size:13px;">Built for tuckshops, salons, spazas, small shops in Eswatini.</p>
+  </div>
+
+  <div id="authBox" class="card hidden" style="max-width:400px; margin:20px auto;">
     <h1>SMMEBooks 🇸🇿</h1><p>Scan. Sell. Books Done.</p>
     <input id="bizInput" placeholder="Business Name - e.g. Nhlanhla's Store">
     <input id="emailInput" placeholder="Email" type="email">
     <input id="passInput" placeholder="Password" type="password">
     <button class="primary" onclick="signup()">Create My Shop</button>
     <button class="primary" style="background:#0f172a" onclick="login()">Login</button>
+    <button class="primary" style="background:white; color:#0f172a; border:1px solid #ddd;" onclick="showLanding()">← Back</button>
   </div>
   <div id="tab-dashboard" class="hidden">
     <h2>Dashboard - Summary</h2>
@@ -125,6 +150,8 @@ const SUPABASE_URL = "https://rmccswrrfeqkuipcpiwz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BwGErnQqCskPW7KldwA--Q_Vk4nP6ic";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null, currentBiz = null, products = [], cart = [], scanner = null, aiStream = null;
+function showLanding() { document.getElementById('landingBox').classList.remove('hidden'); document.getElementById('authBox').classList.add('hidden'); }
+function showAuth() { document.getElementById('landingBox').classList.add('hidden'); document.getElementById('authBox').classList.remove('hidden'); }
 function showTab(tab) {
   ['dashboard','pos','products','customers','reports'].forEach(t => {
     const tabEl = document.getElementById('tab-'+t);
@@ -177,9 +204,10 @@ async function login() {
 async function logout() {
   await supabaseClient.auth.signOut();
   currentUser = null; currentBiz = null;
-  location.href = '/?v=103';
+  location.href = '/?v=104';
 }
 function afterLogin() {
+  document.getElementById('landingBox').classList.add('hidden');
   document.getElementById('authBox').classList.add('hidden');
   if (currentBiz) document.getElementById('bizName').innerText = ' - ' + currentBiz.name;
   showTab('dashboard');
@@ -199,14 +227,7 @@ async function addProduct() {
   const sell = parseFloat(document.getElementById('pSell').value);
   const stock = parseInt(document.getElementById('pStock').value);
   if (!name || !sell) return alert('Enter name and sell price');
-  const { data, error } = await supabaseClient.from('products').insert([{
-    business_id: currentBiz.id,
-    name: name,
-    barcode: barcode || null,
-    buy_price: buy,
-    sell_price: sell,
-    stock_qty: stock
-  }]).select();
+  const { data, error } = await supabaseClient.from('products').insert([{ business_id: currentBiz.id, name: name, barcode: barcode || null, buy_price: buy, sell_price: sell, stock_qty: stock }]).select();
   if (error) { alert('SUPABASE ERROR: ' + error.message); return; }
   alert('Saved!');
   document.getElementById('pName').value = ''; document.getElementById('pBarcode').value = ''; document.getElementById('pBuy').value = ''; document.getElementById('pSell').value = ''; document.getElementById('pStock').value = '';
@@ -271,10 +292,7 @@ async function checkout() {
     localStorage.setItem('offline_sales', JSON.stringify(q));
     alert('Offline - Saved, will sync when online'); cart = []; renderCart(); return;
   }
-  const { data: tx } = await supabaseClient.from('transactions').insert([{
-    business_id: currentBiz.id, type: payment === 'Credit' ? 'CREDIT_SALE' : 'SALE',
-    description: `POS Sale - ${cart.length} items`, total, payment_method: payment, customer_name: custName
-  }]).select().single();
+  const { data: tx } = await supabaseClient.from('transactions').insert([{ business_id: currentBiz.id, type: payment === 'Credit' ? 'CREDIT_SALE' : 'SALE', description: `POS Sale - ${cart.length} items`, total, payment_method: payment, customer_name: custName }]).select().single();
   let payName = payment === 'MoMo' ? 'MTN MoMo' : payment === 'Cash' ? 'Cash' : payment === 'Credit' ? 'Debtors - Customers Owe Me' : 'Bank';
   let payCode = payment === 'MoMo' ? '1010' : payment === 'Cash' ? '1000' : payment === 'Credit' ? '1200' : '1020';
   const entries = [
