@@ -124,8 +124,6 @@ const SUPABASE_URL = "https://rmccswrrfeqkuipcpiwz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BwGErnQqCskPW7KldwA--Q_Vk4nP6ic";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null, currentBiz = null, products = [], cart = [], scanner = null, aiStream = null;
-
-// FIX 1: Safe showTab - never crashes, never leaves blank screen
 function showTab(tab) {
   ['dashboard','pos','products','customers','reports'].forEach(t => {
     const tabEl = document.getElementById('tab-'+t);
@@ -167,7 +165,6 @@ async function login() {
   const { data: biz } = await supabaseClient.from('businesses').select('*').eq('owner_id', data.user.id).single();
   currentUser = data.user; currentBiz = biz; afterLogin();
 }
-// FIX 2: Landing page = Dashboard summary, not POS, not blank
 function afterLogin() {
   document.getElementById('authBox').classList.add('hidden');
   document.getElementById('bizName').innerText = ' - ' + currentBiz.name;
@@ -179,16 +176,27 @@ async function loadProducts() {
   document.getElementById('productGrid').innerHTML = products.map(p => `<button class="product-btn" onclick="addToCart('${p.id}')"><b>${p.name}</b><br>E${p.sell_price} • Stock ${p.stock_qty} ${p.stock_qty <= p.low_stock_at ? '<span class=badge>LOW</span>' : ''}</button>`).join('');
   document.getElementById('productList').innerHTML = products.map(p => `<p>${p.name} - E${p.sell_price} - Stock ${p.stock_qty} - Barcode ${p.barcode || ''}</p>`).join('');
 }
+// DEBUG VERSION - tells us where it stops
 async function addProduct() {
-  const { error } = await supabaseClient.from('products').insert([{
+  alert('Step 1: Button works. Biz = ' + (currentBiz ? currentBiz.name : 'NULL - NO BIZ'));
+  if (!currentBiz) { alert('ERROR: You are logged in but business not loaded. Logout and login again.'); return; }
+  const name = document.getElementById('pName').value;
+  const barcode = document.getElementById('pBarcode').value;
+  const buy = parseFloat(document.getElementById('pBuy').value);
+  const sell = parseFloat(document.getElementById('pSell').value);
+  const stock = parseInt(document.getElementById('pStock').value);
+  alert('Step 2: Trying to save ' + name + ' Sell=' + sell);
+  const { data, error } = await supabaseClient.from('products').insert([{
     business_id: currentBiz.id,
-    name: document.getElementById('pName').value,
-    barcode: document.getElementById('pBarcode').value,
-    buy_price: parseFloat(document.getElementById('pBuy').value),
-    sell_price: parseFloat(document.getElementById('pSell').value),
-    stock_qty: parseInt(document.getElementById('pStock').value)
-  }]);
-  if(error) alert(error.message); else { alert('Saved!'); loadProducts(); }
+    name: name,
+    barcode: barcode || null,
+    buy_price: buy,
+    sell_price: sell,
+    stock_qty: stock
+  }]).select();
+  if (error) { alert('SUPABASE ERROR: ' + error.message); return; }
+  alert('Saved! ' + JSON.stringify(data));
+  loadProducts();
 }
 function toggleBarcode() {
   if(scanner) { scanner.clear(); scanner = null; return; }
@@ -281,7 +289,6 @@ function sendReceiptWA() {
   const total = cart.reduce((s,i)=> s + i.sell_price * i.qty, 0);
   window.open(`https://wa.me/?text=${encodeURIComponent(`Receipt - ${cart.map(i=>`${i.name} x${i.qty}`).join(', ')} Total E${total}`)}`);
 }
-// FIX 3: Dashboard - Last 7 Days Summary + fix date bug
 async function loadDashboard() {
   try {
     document.getElementById('dashCash').innerText = 'Loading...';
@@ -326,7 +333,6 @@ async function loadReports() {
   document.getElementById('bsBox').innerHTML = `<p>Cash: E${cash.toFixed(2)}</p><p>MoMo: E${momo.toFixed(2)}</p><p>Inventory: E${inv.toFixed(2)}</p><p><b>Assets: E${(cash+momo+inv).toFixed(2)}</b></p>`;
   document.getElementById('tbBox').innerHTML = `<p>Debits: E${totalD.toFixed(2)}</p><p>Credits: E${totalC.toFixed(2)}</p><p style="color:${totalD===totalC?'green':'red'}">${totalD===totalC?'✅ BALANCED':'❌ NOT BALANCED'}</p>`;
 }
-// Auto-login: if already logged in, go straight to Dashboard summary
 (async () => {
   const { data } = await supabaseClient.auth.getSession();
   if (data.session) {
