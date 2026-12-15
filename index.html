@@ -12,51 +12,63 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 * { box-sizing: border-box; font-family: Arial, sans-serif; }
-body { margin: 0; background: #f1f5f9; }
-/* FIXED NAV - scrolls, never hides Dashboard */
-nav { background: #0f172a; color: white; padding: 12px; display: flex; gap: 8px; align-items: center; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-nav::-webkit-scrollbar { display: none; }
-nav b { font-size: 18px; flex-shrink: 0; }
-nav button { background: #1e293b; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 14px; }
-nav button.active { background: #16a34a; }
+body { margin: 0; background: #f1f5f9; padding-bottom: 80px; }
+/* COOLER HEADER - gradient */
+header { background: linear-gradient(135deg, #16a34a, #0f172a); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+header b { font-size: 19px; }
+header button { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 7px 12px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+/* BOTTOM NAV - like WhatsApp */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); }
+.bottom-nav button { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #64748b; cursor: pointer; padding: 4px 8px; }
+.bottom-nav button.active { color: #16a34a; font-weight: bold; }
+.bottom-nav button span { font-size: 22px; }
+.bottom-nav button.pos-btn { background: #16a34a; color: white; border-radius: 50%; width: 56px; height: 56px; margin-top: -28px; box-shadow: 0 4px 12px rgba(22,163,74,0.4); justify-content: center; }
+.bottom-nav button.pos-btn span { font-size: 26px; }
+.bottom-nav button.pos-btn { font-size: 11px; color: white; }
 .container { padding: 16px; max-width: 1100px; margin: auto; }
-.card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.card { background: white; padding: 20px; border-radius: 16px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-.stat { padding: 18px; border-radius: 12px; color: white; }
+.stat { padding: 18px; border-radius: 16px; color: white; }
 .stat h3 { margin: 0; font-size: 13px; } .stat h2 { margin: 5px 0 0; font-size: 22px; }
-.green { background: #16a34a; } .dark { background: #0f172a; } .orange { background: #f59e0b; }
-input, select { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
-button.primary { background: #16a34a; color: white; border: none; padding: 14px; border-radius: 8px; width: 100%; font-size: 16px; cursor: pointer; margin-top: 8px; }
-button.secondary { background: #0f172a; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
-.product-btn { padding: 15px; border: 1px solid #ddd; border-radius: 10px; text-align: left; background: white; cursor: pointer; }
+.green { background: linear-gradient(135deg, #16a34a, #15803d); } .dark { background: linear-gradient(135deg, #0f172a, #334155); } .orange { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+input, select { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; }
+button.primary { background: #16a34a; color: white; border: none; padding: 14px; border-radius: 12px; width: 100%; font-size: 16px; cursor: pointer; margin-top: 8px; font-weight: bold; }
+button.secondary { background: #0f172a; color: white; border: none; padding: 10px 14px; border-radius: 10px; cursor: pointer; }
+.product-btn { padding: 16px; border: 1px solid #e2e8f0; border-radius: 16px; text-align: left; background: white; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.04); font-size: 15px; }
+.product-btn:active { transform: scale(0.97); }
 .flex { display: flex; gap: 16px; flex-wrap: wrap; }
 .flex2 { flex: 2; min-width: 280px; } .flex1 { flex: 1; min-width: 260px; }
-.cart { background: #0f172a; color: white; padding: 20px; border-radius: 12px; }
+.cart { background: #0f172a; color: white; padding: 20px; border-radius: 16px; }
 .hidden { display: none; }
 .badge { background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 20px; font-size: 12px; }
 #reader, #aiVideo { width: 100%; border-radius: 10px; }
-.summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 10px; margin-bottom: 12px; }
-.hero { background: #0f172a; color: white; padding: 28px 20px; border-radius: 16px; text-align: center; margin-bottom: 15px; }
+.summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 12px; margin-bottom: 12px; }
+.hero { background: linear-gradient(135deg, #0f172a, #16a34a); color: white; padding: 28px 20px; border-radius: 16px; text-align: center; margin-bottom: 15px; }
 .hero h1 { font-size: 28px; margin: 0 0 8px; }
 .hero p { color: #cbd5e1; margin: 0 0 16px; }
 .feature { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-bottom: 10px; }
 .feature span { font-size: 22px; }
+/* CHART */
+.chart { display: flex; align-items: flex-end; gap: 10px; height: 120px; margin-top: 12px; }
+.chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.chart-bar { width: 100%; background: linear-gradient(to top, #16a34a, #4ade80); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.5s; }
+.chart-label { font-size: 10px; color: #64748b; }
+.chart-value { font-size: 10px; font-weight: bold; }
+/* CONFETTI */
+#confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; overflow: hidden; }
+.confetti-piece { position: absolute; top: -10px; font-size: 22px; animation: fall 2.2s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.8; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
-<nav>
-  <b>SMMEBooks 🇸🇿</b><span id="bizName"></span>
-  <button onclick="showTab('dashboard')" id="btn-dashboard">Dashboard</button>
-  <button onclick="showTab('pos')" id="btn-pos">POS / Scan / AI</button>
-  <button onclick="showTab('products')" id="btn-products">Products</button>
-  <button onclick="showTab('customers')" id="btn-customers">Customers</button>
-  <button onclick="showTab('reports')" id="btn-reports">Reports</button>
-  <button onclick="logout()" style="background:#dc2626;">Logout</button>
-</nav>
+<div id="confetti"></div>
+<header>
+  <b>SMMEBooks 🇸🇿<span id="bizName"></span></b>
+  <button onclick="logout()">Logout</button>
+</header>
 <div class="container">
-  <!-- LANDING PAGE FOR NEW SHOPS -->
   <div id="landingBox">
     <div class="hero">
       <h1>SMMEBooks 🇸🇿<br>Scan. Sell. Books Done.</h1>
@@ -72,7 +84,6 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
     </div>
     <p style="text-align:center; color:#64748b; font-size:13px;">Built for tuckshops, salons, spazas, small shops in Eswatini.</p>
   </div>
-
   <div id="authBox" class="card hidden" style="max-width:400px; margin:20px auto;">
     <h1>SMMEBooks 🇸🇿</h1><p>Scan. Sell. Books Done.</p>
     <input id="bizInput" placeholder="Business Name - e.g. Nhlanhla's Store">
@@ -83,19 +94,20 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
     <button class="primary" style="background:white; color:#0f172a; border:1px solid #ddd;" onclick="showLanding()">← Back</button>
   </div>
   <div id="tab-dashboard" class="hidden">
-    <h2>Dashboard - Summary</h2>
+    <h2>Dashboard - Summary 👋</h2>
     <div class="grid">
       <div class="stat green"><h3>Cash In Today</h3><h2 id="dashCash">E0.00</h2></div>
       <div class="stat dark"><h3>Transactions Today</h3><h2 id="dashCount">0</h2></div>
       <div class="stat orange"><h3>Low Stock</h3><h2 id="dashLow">0 Products</h2></div>
     </div>
+    <div class="card"><h3>📊 Sales Last 7 Days</h3><div id="chartBox"></div></div>
     <div class="card"><h3>Recent Activity - Last 7 Days</h3><div id="recentSales"></div></div>
     <div class="card"><h3>⚠️ Low Stock Alerts</h3><div id="lowStockList"></div></div>
   </div>
   <div id="tab-pos" class="hidden">
     <div class="flex">
       <div class="flex2">
-        <h2>POS - Scan / AI / Sell</h2>
+        <h2>POS - Scan / AI / Sell ⚡</h2>
         <input id="usbScan" placeholder="USB Scanner - scan here + Enter" onkeydown="if(event.key==='Enter'){handleBarcode(this.value); this.value=''}">
         <button class="secondary" onclick="toggleBarcode()">📷 Barcode Scanner</button>
         <div id="reader" style="margin-top:10px;"></div>
@@ -106,16 +118,16 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
           <button class="primary" id="aiCaptureBtn" style="display:none;" onclick="captureAI()">📸 Identify Product</button>
           <div id="aiResult"></div>
         </div>
-        <h3>Tap To Add</h3>
+        <h3>Tap To Add 👇</h3>
         <div id="productGrid" class="grid"></div>
       </div>
       <div class="flex1">
         <div class="cart">
-          <h3>Cart</h3><div id="cartList"></div><hr>
+          <h3>🛒 Cart</h3><div id="cartList"></div><hr>
           <p>Total: <b id="cartTotal">E0.00</b></p><p>VAT 15%: <span id="cartVat">E0.00</span></p>
           <input id="custName" placeholder="Customer name (for Credit)" style="background:white; color:black;">
           <select id="payMethod"><option>Cash</option><option selected>MoMo</option><option>Card</option><option>Credit</option></select>
-          <button class="primary" onclick="checkout()">CHARGE</button>
+          <button class="primary" onclick="checkout()">CHARGE 💰</button>
           <button class="primary" style="background:#25D366;" onclick="sendReceiptWA()">Send Receipt on WhatsApp</button>
         </div>
       </div>
@@ -134,10 +146,10 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
     <div class="card"><h3>All Products</h3><div id="productList"></div></div>
   </div>
   <div id="tab-customers" class="hidden">
-    <div class="card"><h3>Customers - Who Owes Me</h3><p><b id="totalOwed">Total: E0.00</b></p><div id="customerList"></div></div>
+    <div class="card"><h3>Customers - Who Owes Me 💰</h3><p><b id="totalOwed">Total: E0.00</b></p><div id="customerList"></div></div>
   </div>
   <div id="tab-reports" class="hidden">
-    <h2>Reports - Auto From Scans</h2>
+    <h2>Reports - Auto From Scans 📊</h2>
     <div class="flex">
       <div class="card flex1"><h3>Profit & Loss</h3><div id="plBox"></div></div>
       <div class="card flex1"><h3>Balance Sheet</h3><div id="bsBox"></div></div>
@@ -145,13 +157,35 @@ button.secondary { background: #0f172a; color: white; border: none; padding: 10p
     </div>
   </div>
 </div>
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav">
+  <button onclick="showTab('dashboard')" id="btn-dashboard"><span>🏠</span>Dashboard</button>
+  <button onclick="showTab('products')" id="btn-products"><span>📦</span>Products</button>
+  <button onclick="showTab('pos')" id="btn-pos" class="pos-btn"><span>💰</span>SELL</button>
+  <button onclick="showTab('customers')" id="btn-customers"><span>👥</span>Customers</button>
+  <button onclick="showTab('reports')" id="btn-reports"><span>📊</span>Reports</button>
+</div>
 <script>
 const SUPABASE_URL = "https://rmccswrrfeqkuipcpiwz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BwGErnQqCskPW7KldwA--Q_Vk4nP6ic";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null, currentBiz = null, products = [], cart = [], scanner = null, aiStream = null;
-function showLanding() { document.getElementById('landingBox').classList.remove('hidden'); document.getElementById('authBox').classList.add('hidden'); }
+function showLanding() { document.getElementById('landingBox').classList.remove('hidden'); document.getElementById('authBox').classList.add('hidden'); document.getElementById('bottomNav').style.display='none'; }
 function showAuth() { document.getElementById('landingBox').classList.add('hidden'); document.getElementById('authBox').classList.remove('hidden'); }
+function celebrate() {
+  const emojis = ['🎉','💰','✨','🎊','💵','🤑'];
+  const box = document.getElementById('confetti');
+  for(let i=0;i<30;i++){
+    const s = document.createElement('div');
+    s.className='confetti-piece';
+    s.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = Math.random()*100 + '%';
+    s.style.animationDelay = (Math.random()*0.5) + 's';
+    box.appendChild(s);
+    setTimeout(()=> s.remove(), 2600);
+  }
+  try { if(navigator.vibrate) navigator.vibrate([100,50,100]); } catch(e){}
+}
 function showTab(tab) {
   ['dashboard','pos','products','customers','reports'].forEach(t => {
     const tabEl = document.getElementById('tab-'+t);
@@ -204,11 +238,12 @@ async function login() {
 async function logout() {
   await supabaseClient.auth.signOut();
   currentUser = null; currentBiz = null;
-  location.href = '/?v=104';
+  location.href = '/?v=106';
 }
 function afterLogin() {
   document.getElementById('landingBox').classList.add('hidden');
   document.getElementById('authBox').classList.add('hidden');
+  document.getElementById('bottomNav').style.display='flex';
   if (currentBiz) document.getElementById('bizName').innerText = ' - ' + currentBiz.name;
   showTab('dashboard');
 }
@@ -216,8 +251,17 @@ async function loadProducts() {
   if (!currentBiz) return;
   const { data } = await supabaseClient.from('products').select('*').eq('business_id', currentBiz.id);
   products = data || [];
-  document.getElementById('productGrid').innerHTML = products.map(p => `<button class="product-btn" onclick="addToCart('${p.id}')"><b>${p.name}</b><br>E${p.sell_price} • Stock ${p.stock_qty} ${p.stock_qty <= p.low_stock_at ? '<span class=badge>LOW</span>' : ''}</button>`).join('');
-  document.getElementById('productList').innerHTML = products.map(p => `<p>${p.name} - E${p.sell_price} - Stock ${p.stock_qty} - Barcode ${p.barcode || ''}</p>`).join('');
+  const emojiFor = (n) => {
+    const l = n.toLowerCase();
+    if(l.includes('bread')) return '🍞';
+    if(l.includes('coffee')) return '☕';
+    if(l.includes('coke') || l.includes('cola') || l.includes('juice') || l.includes('drink')) return '🥤';
+    if(l.includes('milk')) return '🥛';
+    if(l.includes('chip')) return '🍟';
+    return '📦';
+  };
+  document.getElementById('productGrid').innerHTML = products.map(p => `<button class="product-btn" onclick="addToCart('${p.id}')">${emojiFor(p.name)} <b>${p.name}</b><br>E${p.sell_price} • Stock ${p.stock_qty} ${p.stock_qty <= p.low_stock_at ? '<span class=badge>LOW</span>' : ''}</button>`).join('');
+  document.getElementById('productList').innerHTML = products.map(p => `<p>${emojiFor(p.name)} ${p.name} - E${p.sell_price} - Stock ${p.stock_qty} - Barcode ${p.barcode || ''}</p>`).join('');
 }
 async function addProduct() {
   if (!currentBiz) { alert('ERROR: Not logged in with business. Please logout and login again.'); return; }
@@ -290,6 +334,7 @@ async function checkout() {
     const q = JSON.parse(localStorage.getItem('offline_sales') || '[]');
     q.push({ cart, total, payment, customer_name: custName, business_id: currentBiz.id });
     localStorage.setItem('offline_sales', JSON.stringify(q));
+    celebrate();
     alert('Offline - Saved, will sync when online'); cart = []; renderCart(); return;
   }
   const { data: tx } = await supabaseClient.from('transactions').insert([{ business_id: currentBiz.id, type: payment === 'Credit' ? 'CREDIT_SALE' : 'SALE', description: `POS Sale - ${cart.length} items`, total, payment_method: payment, customer_name: custName }]).select().single();
@@ -314,7 +359,8 @@ async function checkout() {
     if(cust) await supabaseClient.from('customers').update({ total_owed: cust.total_owed + total }).eq('id', cust.id);
     else await supabaseClient.from('customers').insert([{ business_id: currentBiz.id, name: custName, total_owed: total }]);
   }
-  alert(`Sale Done! E${total.toFixed(2)} via ${payment}`);
+  celebrate();
+  alert(`Sale Done! E${total.toFixed(2)} via ${payment} 🎉`);
   cart = []; renderCart(); loadProducts();
 }
 function sendReceiptWA() {
@@ -339,6 +385,17 @@ async function loadDashboard() {
     const cash7 = last7.reduce((s,t)=> s + Number(t.total || 0), 0);
     document.getElementById('dashCash').innerText = 'E' + cashToday.toFixed(2);
     document.getElementById('dashCount').innerText = todayTxs.length;
+    // Build 7-day chart
+    const days = [];
+    for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+    const byDay = days.map(d => last7.filter(t=> getDateStr(t)===d).reduce((s,t)=> s + Number(t.total||0),0));
+    const max = Math.max(...byDay, 1);
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    document.getElementById('chartBox').innerHTML = `<div class="chart">` + days.map((d,idx)=> {
+      const h = Math.round((byDay[idx]/max)*100);
+      const label = idx===6 ? 'Today' : dayNames[new Date(d).getDay()];
+      return `<div class="chart-bar-wrap"><div class="chart-value">E${byDay[idx].toFixed(0)}</div><div class="chart-bar" style="height:${h}%"></div><div class="chart-label">${label}</div></div>`;
+    }).join('') + `</div>`;
     const summaryHtml = `<div class="summary-box"><b>Last 7 Days Summary</b><br>Sales: E${cash7.toFixed(2)} • Transactions: ${last7.length}<br>Today: E${cashToday.toFixed(2)} • ${todayTxs.length} sales</div>`;
     document.getElementById('recentSales').innerHTML = summaryHtml + (list.slice(0,10).map(t => `<p>${getDateStr(t)} - ${t.description} - E${t.total} - ${t.payment_method}</p>`).join('') || '<p>No sales yet</p>');
     const { data: prods } = await supabaseClient.from('products').select('*').eq('business_id', currentBiz.id);
@@ -369,6 +426,7 @@ async function loadReports() {
   document.getElementById('tbBox').innerHTML = `<p>Debits: E${totalD.toFixed(2)}</p><p>Credits: E${totalC.toFixed(2)}</p><p style="color:${totalD===totalC?'green':'red'}">${totalD===totalC?'✅ BALANCED':'❌ NOT BALANCED'}</p>`;
 }
 (async () => {
+  document.getElementById('bottomNav').style.display='none';
   const { data } = await supabaseClient.auth.getSession();
   if (data.session) {
     const biz = await ensureBusiness(data.session.user.id, 'Test Shop');
